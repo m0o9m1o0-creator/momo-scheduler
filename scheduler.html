@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🩰 もものスケジューラー ✨</title>
+<style>
+:root {
+  --pink:        #F8A5C2;
+  --pink-dark:   #E8649A;
+  --pink-light:  #FFF0F5;
+  --pink-mid:    #FCCDE5;
+  --purple:      #C3A8E8;
+  --purple-dark: #9B7DD4;
+  --purple-light:#F5F0FF;
+  --purple-mid:  #DDD0F5;
+  --white:       #FFFFFF;
+  --text:        #5C4066;
+  --text-light:  #9B7AA8;
+  --border:      #F0D8E8;
+  --shadow:      rgba(232,100,154,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif;
+  background:linear-gradient(135deg,#FFF0F5 0%,#F5F0FF 100%);
+  min-height:100vh;
+  color:var(--text);
+}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,var(--pink-dark) 0%,var(--purple-dark) 100%);
+  color:white;padding:20px 24px;text-align:center;
+  box-shadow:0 4px 20px var(--shadow);
+}
+.header h1{font-size:1.8rem;font-weight:700;letter-spacing:.05em;margin-bottom:4px;}
+.header p{font-size:.82rem;opacity:.85;}
+
+/* ── WILL'S CARD ── */
+.will-card{
+  margin:16px 16px 0;background:white;border-radius:20px;
+  padding:14px 20px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 4px 16px var(--shadow);border:2px solid var(--pink-mid);
+}
+.will-avatar{font-size:2.4rem;flex-shrink:0;}
+.will-content{flex:1;}
+.will-name{font-size:.7rem;color:var(--text-light);font-weight:600;margin-bottom:2px;}
+.will-message{font-size:.95rem;font-weight:700;color:var(--pink-dark);line-height:1.5;transition:opacity .3s;}
+.will-refresh{
+  background:var(--pink-light);border:2px solid var(--pink);
+  border-radius:50%;width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1rem;transition:transform .4s;flex-shrink:0;
+}
+.will-refresh:hover{transform:rotate(180deg);}
+
+/* ── NAV ── */
+.nav{
+  padding:14px 16px 0;display:flex;gap:8px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{
+  background:white;border:2px solid var(--border);
+  border-radius:30px;padding:10px 18px;
+  font-size:.85rem;font-weight:600;color:var(--text-light);
+  cursor:pointer;white-space:nowrap;transition:all .2s;font-family:inherit;
+}
+.nav-btn.active{
+  background:linear-gradient(135deg,var(--pink-dark),var(--purple-dark));
+  color:white;border-color:transparent;
+  box-shadow:0 4px 12px var(--shadow);
+}
+.nav-btn:hover:not(.active){border-color:var(--pink);color:var(--pink-dark);}
+
+/* ── MAIN / SECTIONS ── */
+.main{padding:16px;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── CARD ── */
+.card{
+  background:white;border-radius:20px;padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 4px 16px var(--shadow);
+  border:1px solid var(--border);
+}
+.card-title{
+  font-size:1rem;font-weight:700;color:var(--text);
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.card-title::after{
+  content:'';flex:1;height:2px;
+  background:linear-gradient(to right,var(--pink-mid),transparent);
+  border-radius:2px;
+}
+
+/* ── FORMS ── */
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.form-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px;}
+label{font-size:.75rem;font-weight:600;color:var(--text-light);}
+input[type=text],input[type=date],input[type=time],
+input[type=number],select,textarea{
+  border:2px solid var(--border);border-radius:12px;
+  padding:10px 14px;font-size:.9rem;color:var(--text);
+  background:var(--pink-light);font-family:inherit;
+  transition:border-color .2s;width:100%;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--pink);background:white;
+}
+textarea{resize:vertical;min-height:80px;}
+
+/* ── BUTTONS ── */
+.btn{
+  border:none;border-radius:30px;padding:10px 22px;
+  font-size:.9rem;font-weight:600;cursor:pointer;
+  transition:all .2s;font-family:inherit;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--pink-dark),var(--purple-dark));
+  color:white;box-shadow:0 4px 12px var(--shadow);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 16px var(--shadow);}
+.btn-secondary{
+  background:var(--pink-light);color:var(--pink-dark);
+  border:2px solid var(--pink);
+}
+.btn-secondary:hover{background:var(--pink-mid);}
+.btn-danger{
+  background:#FFE8EE;color:#E84393;
+  border:2px solid #FFB0CB;
+  padding:6px 12px;font-size:.78rem;
+  border-radius:20px;cursor:pointer;
+  font-family:inherit;transition:background .2s;
+}
+.btn-danger:hover{background:#FFD0E0;}
+.btn-sm{padding:7px 16px;font-size:.82rem;}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;}
+.badge-idea     {background:#FFF3E0;color:#E65100;}
+.badge-writing  {background:#E3F2FD;color:#1565C0;}
+.badge-editing  {background:#F3E5F5;color:#7B1FA2;}
+.badge-published{background:#E8F5E9;color:#2E7D32;}
+.badge-draft    {background:#FFF3E0;color:#E65100;}
+.badge-scheduled{background:#E3F2FD;color:#1565C0;}
+.badge-posted   {background:#E8F5E9;color:#2E7D32;}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.85rem;}
+th{
+  background:linear-gradient(135deg,var(--pink-light),var(--purple-light));
+  color:var(--text);font-weight:600;padding:10px 12px;
+  text-align:left;border-bottom:2px solid var(--border);
+}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:hover td{background:var(--pink-light);}
+tr:last-child td{border-bottom:none;}
+
+/* ── TASK LIST ── */
+.task-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.task-item:last-child{border-bottom:none;}
+.task-item input[type=checkbox]{
+  width:20px;height:20px;
+  accent-color:var(--pink-dark);cursor:pointer;flex-shrink:0;
+}
+.task-text{flex:1;font-size:.9rem;}
+.task-text.done{text-decoration:line-through;color:var(--text-light);}
+
+/* ── PROGRESS ── */
+.progress-wrap{margin:12px 0;}
+.progress-label{
+  display:flex;justify-content:space-between;
+  font-size:.8rem;color:var(--text-light);margin-bottom:6px;
+}
+.progress-bar{background:var(--border);border-radius:10px;height:14px;overflow:hidden;}
+.progress-fill{
+  height:100%;border-radius:10px;
+  background:linear-gradient(135deg,var(--pink-dark),var(--purple-dark));
+  transition:width .5s ease;
+}
+
+/* ── WEEK GRID ── */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0;}
+.week-day{text-align:center;}
+.week-day-label{font-size:.7rem;font-weight:600;color:var(--text-light);margin-bottom:4px;}
+.week-day-btn{
+  width:100%;aspect-ratio:1;border-radius:50%;
+  border:2px solid var(--border);background:white;
+  cursor:pointer;font-size:.78rem;color:var(--text-light);
+  transition:all .2s;
+}
+.week-day-btn.has-lesson{
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  color:white;border-color:transparent;
+  box-shadow:0 2px 8px var(--shadow);
+}
+.week-day-btn.is-today{
+  border-color:var(--pink-dark);
+  color:var(--pink-dark);font-weight:700;
+}
+.week-day-btn.has-lesson.is-today{color:white;}
+
+/* ── MEMO ── */
+.memo-item{
+  background:var(--purple-light);border-radius:14px;
+  padding:14px 16px;margin-bottom:10px;
+  border-left:4px solid var(--purple-dark);
+}
+.memo-date{font-size:.75rem;color:var(--purple-dark);font-weight:600;margin-bottom:4px;}
+.memo-content{font-size:.9rem;line-height:1.7;white-space:pre-wrap;}
+
+/* ── STATS ── */
+.stats-row{display:flex;gap:12px;margin-bottom:16px;}
+.stat-card{
+  flex:1;
+  background:linear-gradient(135deg,var(--pink-light),var(--purple-light));
+  border-radius:16px;padding:16px;text-align:center;
+  border:1px solid var(--border);
+}
+.stat-number{font-size:1.8rem;font-weight:700;color:var(--pink-dark);}
+.stat-label{font-size:.72rem;color:var(--text-light);margin-top:2px;}
+
+/* ── MONTH NAV ── */
+.month-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px;}
+.month-nav button{
+  background:var(--pink-light);border:2px solid var(--pink);
+  border-radius:50%;width:36px;height:36px;
+  cursor:pointer;font-size:1rem;color:var(--pink-dark);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.month-nav button:hover{background:var(--pink-mid);}
+.month-nav h3{font-size:1.1rem;font-weight:700;color:var(--text);min-width:140px;text-align:center;}
+
+/* ── SHIFT CALENDAR ── */
+.shift-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
+.shift-cal-head{
+  text-align:center;font-size:.7rem;font-weight:700;
+  color:var(--text-light);padding:6px 0;
+}
+.shift-cal-head:first-child{color:#E84393;}
+.shift-cal-head:last-child{color:#5B8DEF;}
+.shift-day{
+  border-radius:10px;min-height:52px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;border:2px solid transparent;
+  transition:all .15s;background:var(--pink-light);
+  user-select:none;
+}
+.shift-day:hover{border-color:var(--pink);transform:scale(1.06);}
+.shift-day.am{background:#FCCDE5;border-color:var(--pink);}
+.shift-day.pm{background:var(--purple-mid);border-color:var(--purple);}
+.shift-day.today .shift-day-num{
+  background:var(--pink-dark);color:white;border-radius:50%;
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+}
+.shift-day.selected{box-shadow:0 0 0 3px var(--pink-dark);z-index:1;}
+.shift-day.filler{visibility:hidden;pointer-events:none;}
+.shift-day-num{font-size:.85rem;font-weight:700;color:var(--text);}
+.shift-day.am .shift-day-num{color:var(--pink-dark);}
+.shift-day.pm .shift-day-num{color:var(--purple-dark);}
+.shift-day-label{font-size:.62rem;font-weight:700;margin-top:2px;}
+.shift-day.am .shift-day-label{color:var(--pink-dark);}
+.shift-day.pm .shift-day-label{color:var(--purple-dark);}
+.shift-action-bar{
+  background:white;border:2px solid var(--pink);border-radius:16px;
+  padding:14px 16px;margin-top:12px;
+  display:none;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.shift-action-bar.show{display:flex;}
+.shift-action-date{font-weight:700;color:var(--text);font-size:.95rem;flex-shrink:0;min-width:40px;}
+.shift-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+.shift-legend-item{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--text-light);}
+.shift-legend-dot{width:14px;height:14px;border-radius:5px;flex-shrink:0;}
+
+/* ── INSTA CARD ── */
+.insta-post-card{
+  background:var(--pink-light);border-radius:16px;
+  padding:16px;margin-bottom:12px;
+  border:1px solid var(--border);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:30px;color:var(--text-light);}
+.empty-state .icon{font-size:2.5rem;margin-bottom:8px;}
+
+/* ── CATEGORY CHIPS ── */
+.cat-chip{
+  display:inline-block;font-size:.75rem;
+  padding:3px 10px;border-radius:20px;flex-shrink:0;
+}
+
+@media(max-width:480px){
+  .form-group{min-width:100%;}
+  .stats-row{flex-direction:column;}
+  .header h1{font-size:1.4rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ HEADER ════ -->
+<div class="header">
+  <h1>🩰 もものスケジューラー ✨</h1>
+  <p>健診ナース × バレエ × ブログ 毎日をかわいくマネジメント</p>
+</div>
+
+<!-- ════ WILL'S MESSAGE ════ -->
+<div class="will-card">
+  <div class="will-avatar">🐕</div>
+  <div class="will-content">
+    <div class="will-name">ウィル（ウエスティ）より 🐾</div>
+    <div class="will-message" id="willMessage">読み込み中…</div>
+  </div>
+  <div class="will-refresh" onclick="refreshWill()" title="別のメッセージ">🔄</div>
+</div>
+
+<!-- ════ NAV TABS ════ -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('blog',this)">🩰 ブログ</button>
+  <button class="nav-btn" onclick="showSection('ballet',this)">🩰 バレエ</button>
+  <button class="nav-btn" onclick="showSection('shift',this)">💼 シフト</button>
+  <button class="nav-btn" onclick="showSection('insta',this)">📸 インスタ</button>
+  <button class="nav-btn" onclick="showSection('tasks',this)">✅ タスク</button>
+</nav>
+
+<main class="main">
+
+<!-- ══════════════════════════════════
+     BLOG SECTION
+══════════════════════════════════ -->
+<div id="section-blog" class="section active">
+
+  <div class="card">
+    <div class="card-title">✏️ 新しい記事を追加</div>
+    <div class="form-row">
+      <div class="form-group" style="flex:2;min-width:200px;">
+        <label>記事タイトル</label>
+        <input type="text" id="blog-title" placeholder="例: LDLコレステロールが高いと言われたら">
+      </div>
+      <div class="form-group">
+        <label>メインキーワード</label>
+        <input type="text" id="blog-keyword" placeholder="例: LDLコレステロール">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>締切日</label>
+        <input type="date" id="blog-deadline">
+      </div>
+      <div class="form-group">
+        <label>ステータス</label>
+        <select id="blog-status">
+          <option value="idea">💡 アイデア</option>
+          <option value="writing">✏️ 執筆中</option>
+          <option value="editing">🔍 編集中</option>
+          <option value="published">✅ 公開済み</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:2;">
+        <label>メモ</label>
+        <input type="text" id="blog-memo" placeholder="補足メモ（例: 図解入れる、SEO強化）">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addBlog()">🩰 記事を追加する</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 記事一覧</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>タイトル</th><th>キーワード</th><th>締切</th><th>ステータス</th><th>メモ</th><th></th></tr>
+        </thead>
+        <tbody id="blog-tbody"></tbody>
+      </table>
+    </div>
+    <div id="blog-empty" class="empty-state" style="display:none">
+      <div class="icon">📝</div><p>まだ記事がありません</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     BALLET SECTION
+══════════════════════════════════ -->
+<div id="section-ballet" class="section">
+
+  <!-- Weekly view -->
+  <div class="card">
+    <div class="card-title">🩰 今週のスケジュール</div>
+    <div class="week-grid" id="weekGrid"></div>
+    <div id="week-legend" style="font-size:.75rem;color:var(--text-light);text-align:center;margin-top:6px;">
+      🩰 = レッスン・練習あり ／ 太字 = 今日
+    </div>
+  </div>
+
+  <!-- Add session -->
+  <div class="card">
+    <div class="card-title">➕ レッスン・練習を追加</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" id="ballet-date">
+      </div>
+      <div class="form-group">
+        <label>種類</label>
+        <select id="ballet-type">
+          <option value="lesson">🩰 レッスン</option>
+          <option value="practice">✨ 自主練</option>
+          <option value="performance">🌟 発表会・本番</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>開始時間</label>
+        <input type="time" id="ballet-start">
+      </div>
+      <div class="form-group">
+        <label>終了時間</label>
+        <input type="time" id="ballet-end">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>メモ</label>
+        <input type="text" id="ballet-note" placeholder="例: バーレッスン重点、ターン練習">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addBallet()">🩰 追加する</button>
+  </div>
+
+  <!-- Session list -->
+  <div class="card">
+    <div class="card-title">📅 レッスン履歴</div>
+    <div id="ballet-list">
+      <div class="empty-state"><div class="icon">🩰</div><p>まだレッスンが登録されていません</p></div>
+    </div>
+  </div>
+
+  <!-- Discovery memo -->
+  <div class="card">
+    <div class="card-title">💡 今日の気づきメモ</div>
+    <div class="form-row">
+      <div class="form-group" style="flex:0;min-width:150px;">
+        <label>日付</label>
+        <input type="date" id="memo-date">
+      </div>
+      <div class="form-group" style="flex:3;">
+        <label>気づきメモ</label>
+        <textarea id="memo-content" placeholder="例：軸足のブレを意識したら回転が安定した！グランバットマンで肩が上がりやすい…"></textarea>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addMemo()">🐾 メモを保存する</button>
+
+    <div style="margin-top:24px;">
+      <div class="card-title" style="font-size:.9rem;">📖 過去のメモ一覧</div>
+      <div id="memo-list">
+        <div class="empty-state"><div class="icon">💡</div><p>まだメモがありません</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SHIFT SECTION
+══════════════════════════════════ -->
+<div id="section-shift" class="section">
+
+  <div class="stats-row" id="shift-stats"></div>
+
+  <div class="card">
+    <div class="card-title">📅 シフトカレンダー</div>
+    <div class="month-nav">
+      <button onclick="shiftMonthMove(-1)">◀</button>
+      <h3 id="shift-month-label">—</h3>
+      <button onclick="shiftMonthMove(1)">▶</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="shift-progress-text">0時間</span>
+        <span>目標：100〜120時間</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="shift-bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- カレンダーグリッド -->
+    <div id="shift-calendar"></div>
+
+    <!-- 日付タップ後に出るアクションバー -->
+    <div class="shift-action-bar" id="shift-action-bar">
+      <span class="shift-action-date" id="shift-action-date"></span>
+      <button class="btn" id="shift-btn-am"
+        style="background:#FCCDE5;color:var(--pink-dark);border:2px solid var(--pink);"
+        onclick="setShift('am')">🌸 午前勤務（4h）</button>
+      <button class="btn" id="shift-btn-pm"
+        style="background:var(--purple-mid);color:var(--purple-dark);border:2px solid var(--purple);"
+        onclick="setShift('pm')">💜 午後勤務（6h15m）</button>
+      <button class="btn btn-secondary" onclick="setShift(null)">🗑️ 削除</button>
+    </div>
+
+    <!-- 凡例 -->
+    <div class="shift-legend">
+      <div class="shift-legend-item">
+        <div class="shift-legend-dot" style="background:#FCCDE5;border:1px solid var(--pink);"></div>
+        🌸 午前勤務 8:00〜12:00（実働4時間）
+      </div>
+      <div class="shift-legend-item">
+        <div class="shift-legend-dot" style="background:var(--purple-mid);border:1px solid var(--purple);"></div>
+        💜 午後勤務 8:00〜15:00（実働6時間15分）
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     INSTAGRAM SECTION
+══════════════════════════════════ -->
+<div id="section-insta" class="section">
+
+  <div class="card">
+    <div class="card-title">📸 新規投稿を追加</div>
+    <div style="font-size:.8rem;color:var(--purple-dark);font-weight:600;margin-bottom:12px;">
+      📱 @momoballet1003
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>投稿予定日</label>
+        <input type="date" id="insta-date">
+      </div>
+      <div class="form-group">
+        <label>ステータス</label>
+        <select id="insta-status">
+          <option value="draft">✏️ 下書き</option>
+          <option value="scheduled">📅 予定</option>
+          <option value="posted">✅ 投稿済み</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="min-width:100%;">
+        <label>投稿内容・キャプション案</label>
+        <textarea id="insta-content" placeholder="例: 今日のバーレッスン後の一枚🩰 軸足の安定を意識して練習中✨"></textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="min-width:100%;">
+        <label>ハッシュタグ</label>
+        <input type="text" id="insta-hashtags" placeholder="例: #バレエ #momoballet #健診ナース #Ballet #バレエ女子">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addInsta()">🩰 投稿を追加する</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 投稿一覧</div>
+    <div id="insta-list"></div>
+    <div id="insta-empty" class="empty-state" style="display:none">
+      <div class="icon">📸</div><p>まだ投稿がありません</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TASKS SECTION
+══════════════════════════════════ -->
+<div id="section-tasks" class="section">
+
+  <div class="card">
+    <div class="card-title">✅ やることを追加</div>
+    <div class="form-row" style="align-items:flex-end;">
+      <div class="form-group" style="flex:3;">
+        <label>タスク内容</label>
+        <input type="text" id="task-input" placeholder="やることを入力（Enterで追加）"
+               onkeypress="if(event.key==='Enter')addTask()">
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label>カテゴリ</label>
+        <select id="task-cat">
+          <option value="blog">📝 ブログ</option>
+          <option value="ballet">🩰 バレエ</option>
+          <option value="work">💼 仕事</option>
+          <option value="insta">📸 インスタ</option>
+          <option value="life">🌸 日常</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addTask()" style="align-self:flex-end;height:44px;">🩰 追加</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="card-title" style="margin-bottom:0;">タスク一覧</div>
+      <button class="btn btn-secondary btn-sm" onclick="clearDone()">🐾 完了済みを削除</button>
+    </div>
+    <div id="task-list"></div>
+    <div id="task-empty" class="empty-state" style="display:none">
+      <div class="icon">✨</div><p>全部完了！お疲れ様でした 🩰</p>
+    </div>
+  </div>
+</div>
+
+</main><!-- /main -->
+
+<script>
+// ═══════════════════════════════════
+// WILL'S MESSAGES
+// ═══════════════════════════════════
+const WILL_MSGS = [
+  "今日もがんばって！🐾",
+  "ウィルはいつも応援してるよ🤍",
+  "もも、最高だよ！🐾✨",
+  "疲れたらひと休みしてね🤍",
+  "今日もかわいいよ🐾💕",
+  "バレエも仕事もブログも応援してるよ！🤍",
+  "ウィルのために今日も笑顔でね🐾",
+  "もものこと大好き！🐾💕",
+  "今日のももも輝いてるよ✨🐾",
+  "どんな日も一緒だよ🐾🤍"
+];
+let willIdx = Math.floor(Math.random() * WILL_MSGS.length);
+function refreshWill() {
+  const el = document.getElementById('willMessage');
+  el.style.opacity = '0';
+  setTimeout(() => {
+    willIdx = (willIdx + 1) % WILL_MSGS.length;
+    el.textContent = WILL_MSGS[willIdx];
+    el.style.opacity = '1';
+  }, 200);
+}
+document.getElementById('willMessage').textContent = WILL_MSGS[willIdx];
+
+// ═══════════════════════════════════
+// NAV
+// ═══════════════════════════════════
+function showSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════
+function load(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } }
+function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function esc(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toDateStr(d) {
+  return d.getFullYear() + '-'
+    + String(d.getMonth()+1).padStart(2,'0') + '-'
+    + String(d.getDate()).padStart(2,'0');
+}
+function todayStr() { return toDateStr(new Date()); }
+
+// ═══════════════════════════════════
+// BLOG
+// ═══════════════════════════════════
+const BLOG_STATUS = {
+  idea:      '<span class="badge badge-idea">💡 アイデア</span>',
+  writing:   '<span class="badge badge-writing">✏️ 執筆中</span>',
+  editing:   '<span class="badge badge-editing">🔍 編集中</span>',
+  published: '<span class="badge badge-published">✅ 公開済み</span>',
+};
+function statusSelect(id, cur) {
+  return `<select onchange="blogStatusChange('${id}',this.value)"
+    style="padding:4px 8px;border-radius:10px;font-size:.75rem;border:1px solid var(--border);background:var(--pink-light);font-family:inherit;">
+    <option value="idea"      ${cur==='idea'?'selected':''}>💡 アイデア</option>
+    <option value="writing"   ${cur==='writing'?'selected':''}>✏️ 執筆中</option>
+    <option value="editing"   ${cur==='editing'?'selected':''}>🔍 編集中</option>
+    <option value="published" ${cur==='published'?'selected':''}>✅ 公開済み</option>
+  </select>`;
+}
+function renderBlog() {
+  const list = load('blog');
+  const tb = document.getElementById('blog-tbody');
+  const em = document.getElementById('blog-empty');
+  if (!list.length) { tb.innerHTML = ''; em.style.display='block'; return; }
+  em.style.display = 'none';
+  tb.innerHTML = list.map(a => `
+    <tr>
+      <td><strong>${esc(a.title)}</strong></td>
+      <td>${esc(a.keyword)}</td>
+      <td>${a.deadline || '—'}</td>
+      <td>${BLOG_STATUS[a.status] || a.status}</td>
+      <td style="color:var(--text-light);font-size:.8rem;">${esc(a.memo)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        ${statusSelect(a.id, a.status)}
+        <button class="btn-danger" onclick="delBlog('${a.id}')">🗑️ 削除</button>
+      </td>
+    </tr>`).join('');
+}
+function addBlog() {
+  const title = document.getElementById('blog-title').value.trim();
+  if (!title) { alert('タイトルを入力してください'); return; }
+  const list = load('blog');
+  list.push({ id:uid(), title,
+    keyword:  document.getElementById('blog-keyword').value.trim(),
+    deadline: document.getElementById('blog-deadline').value,
+    status:   document.getElementById('blog-status').value,
+    memo:     document.getElementById('blog-memo').value.trim() });
+  save('blog', list);
+  ['blog-title','blog-keyword','blog-deadline','blog-memo'].forEach(i => document.getElementById(i).value='');
+  document.getElementById('blog-status').value='idea';
+  renderBlog();
+}
+function blogStatusChange(id, s) {
+  const list = load('blog');
+  const a = list.find(x=>x.id===id);
+  if (a) { a.status=s; save('blog',list); renderBlog(); }
+}
+function delBlog(id) {
+  if (!confirm('この記事を削除しますか？')) return;
+  save('blog', load('blog').filter(a=>a.id!==id));
+  renderBlog();
+}
+
+// ═══════════════════════════════════
+// BALLET
+// ═══════════════════════════════════
+const BALLET_TYPE = { lesson:'🩰 レッスン', practice:'✨ 自主練', performance:'🌟 本番' };
+
+function renderWeekGrid() {
+  const sessions = load('ballet');
+  const today = new Date();
+  const dow = today.getDay(); // 0=Sun
+  const days = ['日','月','火','水','木','金','土'];
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - dow + i);
+    const ds = toDateStr(d);
+    const has = sessions.some(s => s.date === ds);
+    const isT = (i === dow);
+    html += `<div class="week-day">
+      <div class="week-day-label" style="${isT?'color:var(--pink-dark);font-weight:700;':''}">${days[i]}</div>
+      <button class="week-day-btn${has?' has-lesson':''}${isT?' is-today':''}" title="${ds}${has?' 🩰':''}">${d.getDate()}</button>
+    </div>`;
+  }
+  document.getElementById('weekGrid').innerHTML = html;
+}
+
+function renderBallet() {
+  const list = load('ballet');
+  const el = document.getElementById('ballet-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">🩰</div><p>まだレッスンが登録されていません</p></div>';
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>日付</th><th>種類</th><th>時間</th><th>メモ</th><th></th></tr></thead>
+    <tbody>${[...list].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`
+      <tr>
+        <td>${s.date}</td>
+        <td>${BALLET_TYPE[s.type]||s.type}</td>
+        <td>${s.start||''}${s.start&&s.end?'〜':''}${s.end||''}</td>
+        <td style="color:var(--text-light);font-size:.8rem;">${esc(s.note)}</td>
+        <td><button class="btn-danger" onclick="delBallet('${s.id}')">🗑️ 削除</button></td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function addBallet() {
+  const date = document.getElementById('ballet-date').value;
+  if (!date) { alert('日付を入力してください'); return; }
+  const list = load('ballet');
+  list.push({ id:uid(), date,
+    type:  document.getElementById('ballet-type').value,
+    start: document.getElementById('ballet-start').value,
+    end:   document.getElementById('ballet-end').value,
+    note:  document.getElementById('ballet-note').value.trim() });
+  save('ballet', list);
+  ['ballet-date','ballet-start','ballet-end','ballet-note'].forEach(i=>document.getElementById(i).value='');
+  renderWeekGrid(); renderBallet();
+}
+function delBallet(id) {
+  if (!confirm('このレッスンを削除しますか？')) return;
+  save('ballet', load('ballet').filter(s=>s.id!==id));
+  renderWeekGrid(); renderBallet();
+}
+
+// ── MEMO ──
+function renderMemos() {
+  const list = load('memos');
+  const el = document.getElementById('memo-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">💡</div><p>まだメモがありません</p></div>';
+    return;
+  }
+  el.innerHTML = [...list].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`
+    <div class="memo-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="memo-date">📅 ${m.date}</div>
+        <button class="btn-danger" onclick="delMemo('${m.id}')">🗑️ 削除</button>
+      </div>
+      <div class="memo-content">${esc(m.content)}</div>
+    </div>`).join('');
+}
+function addMemo() {
+  const date    = document.getElementById('memo-date').value;
+  const content = document.getElementById('memo-content').value.trim();
+  if (!date || !content) { alert('日付とメモ内容を入力してください'); return; }
+  const list = load('memos');
+  list.push({ id:uid(), date, content });
+  save('memos', list);
+  document.getElementById('memo-date').value = '';
+  document.getElementById('memo-content').value = '';
+  renderMemos();
+}
+function delMemo(id) {
+  if (!confirm('このメモを削除しますか？')) return;
+  save('memos', load('memos').filter(m=>m.id!==id));
+  renderMemos();
+}
+
+// ═══════════════════════════════════
+// SHIFT
+// ═══════════════════════════════════
+const SHIFT_AM_H = 4;      // 8:00-12:00 休憩なし → 実働4時間
+const SHIFT_PM_H = 6.25;   // 8:00-15:00 休憩45分 → 実働6時間15分
+
+let shiftMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let shiftSelDate = null;
+
+function loadSM() { try { return JSON.parse(localStorage.getItem('shiftsMap')) || {}; } catch { return {}; } }
+function saveSM(m) { localStorage.setItem('shiftsMap', JSON.stringify(m)); }
+
+function shiftMonthMove(dir) {
+  shiftMonth = new Date(shiftMonth.getFullYear(), shiftMonth.getMonth()+dir, 1);
+  shiftSelDate = null;
+  renderShift();
+}
+
+function selectShiftDay(ds) {
+  shiftSelDate = (shiftSelDate === ds) ? null : ds;
+  renderShiftActionBar();
+  renderShiftCal();
+}
+
+function setShift(type) {
+  if (!shiftSelDate) return;
+  const map = loadSM();
+  if (type === null) delete map[shiftSelDate];
+  else map[shiftSelDate] = type;
+  saveSM(map);
+  shiftSelDate = null;
+  renderShift();
+}
+
+function fmtH(h) {
+  const mins = Math.round(h * 60);
+  const hh = Math.floor(mins / 60);
+  const mm = mins % 60;
+  return mm === 0 ? `${hh}h` : `${hh}h${mm}m`;
+}
+
+function renderShiftActionBar() {
+  const bar = document.getElementById('shift-action-bar');
+  if (!shiftSelDate) { bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  const map = loadSM();
+  const cur = map[shiftSelDate];
+  const [y, mo, d] = shiftSelDate.split('-');
+  document.getElementById('shift-action-date').textContent = `${parseInt(mo)}月${parseInt(d)}日`;
+  const btnAm = document.getElementById('shift-btn-am');
+  const btnPm = document.getElementById('shift-btn-pm');
+  btnAm.style.boxShadow = cur==='am' ? '0 0 0 3px var(--pink-dark)' : 'none';
+  btnAm.style.fontWeight = cur==='am' ? '700' : '400';
+  btnPm.style.boxShadow = cur==='pm' ? '0 0 0 3px var(--purple-dark)' : 'none';
+  btnPm.style.fontWeight = cur==='pm' ? '700' : '400';
+}
+
+function renderShiftCal() {
+  const map = loadSM();
+  const y = shiftMonth.getFullYear();
+  const mo = shiftMonth.getMonth();
+  const dim = new Date(y, mo+1, 0).getDate();
+  const firstDow = new Date(y, mo, 1).getDay();
+  const dow = ['日','月','火','水','木','金','土'];
+  const todayDs = todayStr();
+
+  let html = '<div class="shift-cal">';
+  dow.forEach(d => { html += `<div class="shift-cal-head">${d}</div>`; });
+  for (let i = 0; i < firstDow; i++) html += '<div class="shift-day filler"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const ds = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const type = map[ds];
+    let cls = 'shift-day' + (type==='am'?' am':type==='pm'?' pm':'');
+    if (ds === todayDs) cls += ' today';
+    if (ds === shiftSelDate) cls += ' selected';
+    const lbl = type==='am' ? '午前' : type==='pm' ? '午後' : '';
+    html += `<div class="${cls}" onclick="selectShiftDay('${ds}')">
+      <span class="shift-day-num">${d}</span>
+      ${lbl ? `<span class="shift-day-label">${lbl}</span>` : ''}
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('shift-calendar').innerHTML = html;
+}
+
+function renderShift() {
+  const map = loadSM();
+  const y = shiftMonth.getFullYear();
+  const mo = shiftMonth.getMonth();
+  const dim = new Date(y, mo+1, 0).getDate();
+
+  let total = 0, amDays = 0, pmDays = 0;
+  for (let d = 1; d <= dim; d++) {
+    const ds = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const t = map[ds];
+    if (t === 'am') { total += SHIFT_AM_H; amDays++; }
+    else if (t === 'pm') { total += SHIFT_PM_H; pmDays++; }
+  }
+  const workDays = amDays + pmDays;
+
+  document.getElementById('shift-month-label').textContent = `${y}年${mo+1}月`;
+  document.getElementById('shift-progress-text').textContent = `実働 ${fmtH(total)} ／ 目標 120h`;
+  document.getElementById('shift-bar').style.width = Math.min(100,(total/120)*100)+'%';
+
+  document.getElementById('shift-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-number">${fmtH(total)}</div>
+      <div class="stat-label">今月の実働時間</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">${workDays}</div>
+      <div class="stat-label">勤務日数<br><span style="font-size:.65rem;">午前${amDays}日 / 午後${pmDays}日</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">${fmtH(Math.max(0,100-total))}</div>
+      <div class="stat-label">目標100hまで残り</div>
+    </div>`;
+
+  renderShiftCal();
+  renderShiftActionBar();
+}
+
+// ═══════════════════════════════════
+// INSTAGRAM
+// ═══════════════════════════════════
+const INSTA_BADGE = {
+  draft:     '<span class="badge badge-draft">✏️ 下書き</span>',
+  scheduled: '<span class="badge badge-scheduled">📅 予定</span>',
+  posted:    '<span class="badge badge-posted">✅ 投稿済み</span>',
+};
+function renderInsta() {
+  const list = load('insta');
+  const el   = document.getElementById('insta-list');
+  const em   = document.getElementById('insta-empty');
+  if (!list.length) { el.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  el.innerHTML = [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(p=>`
+    <div class="insta-post-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <span style="font-weight:600;">📅 ${p.date||'日付未設定'}</span>
+          <span style="margin-left:8px;">${INSTA_BADGE[p.status]||p.status}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+          <select onchange="instaStatusChange('${p.id}',this.value)"
+            style="padding:4px 8px;border-radius:10px;font-size:.75rem;border:1px solid var(--border);background:white;font-family:inherit;">
+            <option value="draft"     ${p.status==='draft'?'selected':''}>✏️ 下書き</option>
+            <option value="scheduled" ${p.status==='scheduled'?'selected':''}>📅 予定</option>
+            <option value="posted"    ${p.status==='posted'?'selected':''}>✅ 投稿済み</option>
+          </select>
+          <button class="btn-danger" onclick="delInsta('${p.id}')">🗑️</button>
+        </div>
+      </div>
+      <div style="font-size:.9rem;line-height:1.7;margin-bottom:8px;white-space:pre-wrap;">${esc(p.content)}</div>
+      <div style="font-size:.8rem;color:var(--purple-dark);">${esc(p.hashtags)}</div>
+    </div>`).join('');
+}
+function addInsta() {
+  const content = document.getElementById('insta-content').value.trim();
+  if (!content) { alert('投稿内容を入力してください'); return; }
+  const list = load('insta');
+  list.push({ id:uid(),
+    date:     document.getElementById('insta-date').value,
+    content,
+    hashtags: document.getElementById('insta-hashtags').value.trim(),
+    status:   document.getElementById('insta-status').value });
+  save('insta', list);
+  ['insta-date','insta-content','insta-hashtags'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('insta-status').value='draft';
+  renderInsta();
+}
+function instaStatusChange(id, s) {
+  const list = load('insta');
+  const p = list.find(x=>x.id===id);
+  if (p) { p.status=s; save('insta',list); renderInsta(); }
+}
+function delInsta(id) {
+  if (!confirm('この投稿を削除しますか？')) return;
+  save('insta', load('insta').filter(p=>p.id!==id));
+  renderInsta();
+}
+
+// ═══════════════════════════════════
+// TASKS
+// ═══════════════════════════════════
+const CAT_LABEL  = { blog:'📝 ブログ', ballet:'🩰 バレエ', work:'💼 仕事', insta:'📸 インスタ', life:'🌸 日常' };
+const CAT_COLOR  = { blog:'#FFF3E0', ballet:'#FCE4EC', work:'#E8EAF6', insta:'#F3E5F5', life:'#E8F5E9' };
+
+function renderTasks() {
+  const list = load('tasks');
+  const el   = document.getElementById('task-list');
+  const em   = document.getElementById('task-empty');
+  if (!list.length) { el.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  el.innerHTML = list.map(t=>`
+    <div class="task-item">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
+      <span class="task-text${t.done?' done':''}">${esc(t.text)}</span>
+      <span class="cat-chip" style="background:${CAT_COLOR[t.cat]||'#f5f5f5'};">${CAT_LABEL[t.cat]||t.cat}</span>
+      <button class="btn-danger" onclick="delTask('${t.id}')">🗑️</button>
+    </div>`).join('');
+}
+function addTask() {
+  const text = document.getElementById('task-input').value.trim();
+  if (!text) return;
+  const list = load('tasks');
+  list.push({ id:uid(), text,
+    cat: document.getElementById('task-cat').value,
+    done: false });
+  save('tasks', list);
+  document.getElementById('task-input').value='';
+  renderTasks();
+}
+function toggleTask(id) {
+  const list = load('tasks');
+  const t = list.find(x=>x.id===id);
+  if (t) { t.done=!t.done; save('tasks',list); renderTasks(); }
+}
+function delTask(id) {
+  save('tasks', load('tasks').filter(t=>t.id!==id));
+  renderTasks();
+}
+function clearDone() {
+  const all = load('tasks');
+  const undone = all.filter(t=>!t.done);
+  if (undone.length===all.length) { alert('完了済みのタスクはありません'); return; }
+  if (!confirm('完了済みのタスクをすべて削除しますか？')) return;
+  save('tasks', undone);
+  renderTasks();
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+const today = todayStr();
+['blog-deadline','ballet-date','memo-date','insta-date'].forEach(id=>{
+  const el = document.getElementById(id);
+  if (el) el.value = today;
+});
+
+renderBlog();
+renderWeekGrid();
+renderBallet();
+renderMemos();
+renderShift();
+renderInsta();
+renderTasks();
+</script>
+</body>
+</html>
